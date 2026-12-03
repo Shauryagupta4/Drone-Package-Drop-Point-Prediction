@@ -2,6 +2,8 @@
 
 An end-to-end physics simulation and machine learning system that predicts **when and where** a delivery drone must release a fixed-size box so that it lands within **1–2 meters** of a ground target, accounting for forward momentum, quadratic air drag, payload weight, and headwind/tailwind.
 
+**Live Demo:** https://drone-package-drop-point-prediction.onrender.com
+
 ---
 
 ## Project Structure
