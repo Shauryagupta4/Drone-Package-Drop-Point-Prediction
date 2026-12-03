@@ -89,18 +89,27 @@ Evaluated by training on `training_dataset/drone_drop_dataset_10004_rows.csv` (`
 
 ## How to Run
 
-### 1. Install Dependencies
-```powershell
+### 1. Clone the Repository & Install Dependencies
+```bash
+git clone https://github.com/Shauryagupta4/Drone-Package-Drop-Point-Prediction.git
+cd Drone-Package-Drop-Point-Prediction
 pip install -r requirements.txt
 ```
 
-### 2. Train & Compare ML Models
-```powershell
-python ml_model\train_compare.py
-```
-
-### 3. Launch the 2D Simulator & `.pkl` Tester
-```powershell
+### 2. Launch the 2D Simulator & Generate a Dataset
+```bash
 python server.py
 ```
-Then open **http://localhost:8000/simulation/** in your browser.
+Open **http://localhost:8000/simulation/** in your browser:
+- Use **Manual** or **Auto** (`1`–`500 rows/sec`, Clean or Real-Life mode) to simulate drops.
+- Click **Export CSV** to save your generated dataset.
+
+### 3. Train & Compare ML Models
+```bash
+python ml_model/train_compare.py
+```
+This trains all 6 regression models, prints `R²`, `MAE`, `RMSE`, and `Mean Miss` scores, and saves `ml_model/best_drop_model.pkl` + `ml_model/test_predictions.csv`.
+
+### 4. Test Your `.pkl` Model Live in the Simulator
+1. Make sure `python server.py` is running and open **http://localhost:8000/simulation/**.
+2. Switch to the **Test** tab and upload any `.pkl` model (e.g., `ml_model/best_drop_model.pkl`) to compare its metrics against the benchmark and run **Predict & Drop** simulations.
