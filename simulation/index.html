@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drone Drop-Point 2D Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">2D SIM</span>
+        <h1>Drone Drop-Point Simulator</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="stat-pill" aria-live="polite">
+          <span class="stat-label">Rows</span>
+          <strong id="row-count">0</strong>
+        </div>
+        <button type="button" id="btn-export" class="btn btn-primary" disabled>Export CSV</button>
+        <button type="button" id="btn-clear" class="btn btn-danger-outline" disabled>Clear</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Sidebar: Mode-Tabbed Controls -->
+      <aside class="controls-panel" aria-label="Simulation Controls">
+        <section class="card">
+          <div class="mode-tabs" role="tablist" aria-label="Simulator Mode">
+            <button type="button" id="mode-manual" class="mode-tab active" role="tab" aria-selected="true">Manual</button>
+            <button type="button" id="mode-auto" class="mode-tab" role="tab" aria-selected="false">Auto</button>
+            <button type="button" id="mode-test" class="mode-tab" role="tab" aria-selected="false">Test</button>
+          </div>
+
+          <!-- Mode 1: Manual -->
+          <form id="sim-form" class="controls-form" onsubmit="return false;">
+            <div class="field">
+              <div class="field-label">
+                <label for="height-num">Height (m)</label>
+                <span class="range-hint">10–100</span>
+              </div>
+              <div class="input-pair">
+                <input type="range" id="height-range" min="10" max="100" step="0.5" value="50" />
+                <input type="number" id="height-num" min="10" max="100" step="0.5" value="50" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="speed-num">Drone Speed (m/s)</label>
+                <span class="range-hint">5–30</span>
+              </div>
+              <div class="input-pair">
+                <input type="range" id="speed-range" min="5" max="30" step="0.5" value="15" />
+                <input type="number" id="speed-num" min="5" max="30" step="0.5" value="15" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="weight-num">Box Weight (kg)</label>
+                <span class="range-hint">0.5–15</span>
+              </div>
+              <div class="input-pair">
+                <input type="range" id="weight-range" min="0.5" max="15" step="0.1" value="2.0" />
+                <input type="number" id="weight-num" min="0.5" max="15" step="0.1" value="2.0" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label>Wind Direction</label>
+              </div>
+              <div class="segmented" role="group" aria-label="Wind Direction">
+                <label class="seg-option">
+                  <input type="radio" name="wind-dir" value="headwind" checked />
+                  <span>Headwind (&minus;)</span>
+                </label>
+                <label class="seg-option">
+                  <input type="radio" name="wind-dir" value="tailwind" />
+                  <span>Tailwind (+)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="wind-num">Wind Speed (m/s)</label>
+                <span class="range-hint">0–15</span>
+              </div>
+              <div class="input-pair">
+                <input type="range" id="wind-range" min="0" max="15" step="0.5" value="5" />
+                <input type="number" id="wind-num" min="0" max="15" step="0.5" value="5" />
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="target-num">Target X (m)</label>
+                <span class="range-hint">50–500</span>
+              </div>
+              <div class="input-pair">
+                <input type="range" id="target-range" min="50" max="500" step="1" value="120" />
+                <input type="number" id="target-num" min="50" max="500" step="1" value="120" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label">
+                <label for="release-num">Release X (m)</label>
+                <span class="range-hint">0–450</span>
+              </div>
+              <div class="input-pair">
+                <input type="range" id="release-range" min="0" max="450" step="1" value="80" />
+                <input type="number" id="release-num" min="0" max="450" step="1" value="80" />
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" id="btn-run-manual" class="btn btn-primary btn-full">Drop Box</button>
+            </div>
+          </form>
+
+          <!-- Mode 2: Auto -->
+          <div id="mode-panel-auto" class="mode-panel" hidden>
+            <div class="panel-head">
+              <span class="panel-title">Auto Generator</span>
+              <span id="auto-status-badge" class="status-badge status-idle">Idle</span>
+            </div>
+            <div class="field">
+              <label for="auto-mode-type" class="field-label">Data Mode</label>
+              <select id="auto-mode-type" class="select-input">
+                <option value="reallife" selected>Real-Life (Gusts + Noise)</option>
+                <option value="clean">Clean (Exact Physics)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="auto-speed" class="field-label">Speed</label>
+              <select id="auto-speed" class="select-input">
+                <option value="1">1 row / sec (Visual)</option>
+                <option value="10">10 rows / sec</option>
+                <option value="100" selected>100 rows / sec</option>
+                <option value="500">500 rows / sec</option>
+              </select>
+            </div>
+            <div class="action-row two-col">
+              <button type="button" id="btn-auto-start" class="btn btn-success">Start</button>
+              <button type="button" id="btn-auto-stop" class="btn btn-danger" disabled>Stop</button>
+            </div>
+            <div id="auto-physics-details" class="physics-info-box"></div>
+          </div>
+
+          <!-- Mode 3: Test / .pkl -->
+          <div id="mode-panel-test" class="mode-panel" hidden>
+            <div class="panel-head">
+              <span class="panel-title">ML Model (.pkl)</span>
+              <span id="pkl-status-badge" class="status-badge status-idle">No .pkl</span>
+            </div>
+            <div class="field">
+              <input type="file" id="pkl-file" accept=".pkl" class="file-input" aria-label="Upload .pkl Model" />
+            </div>
+
+            <!-- Appears after user uploads a .pkl file -->
+            <div id="pkl-inputs-box" class="pkl-inputs-box" hidden>
+              <div class="two-col">
+                <div class="field">
+                  <label for="pkl-height" class="field-label">Height <span class="range-hint">(10–100m)</span></label>
+                  <input type="number" id="pkl-height" min="10" max="100" step="0.5" value="50" placeholder="50" />
+                </div>
+                <div class="field">
+                  <label for="pkl-speed" class="field-label">Speed <span class="range-hint">(5–30m/s)</span></label>
+                  <input type="number" id="pkl-speed" min="5" max="30" step="0.5" value="15" placeholder="15" />
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="pkl-weight" class="field-label">Weight <span class="range-hint">(0.5–15kg)</span></label>
+                  <input type="number" id="pkl-weight" min="0.5" max="15" step="0.1" value="2.0" placeholder="2.0" />
+                </div>
+                <div class="field">
+                  <label for="pkl-wind" class="field-label">Wind <span class="range-hint">(0–15m/s)</span></label>
+                  <input type="number" id="pkl-wind" min="0" max="15" step="0.5" value="5" placeholder="5" />
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label for="pkl-wind-dir" class="field-label">Wind Dir</label>
+                  <select id="pkl-wind-dir" class="select-input">
+                    <option value="headwind" selected>Headwind (&minus;)</option>
+                    <option value="tailwind">Tailwind (+)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pkl-target" class="field-label">Target X <span class="range-hint">(50–500m)</span></label>
+                  <input type="number" id="pkl-target" min="50" max="500" step="1" value="200" placeholder="200" />
+                </div>
+              </div>
+              <div class="action-row">
+                <button type="button" id="btn-predict-pkl" class="btn btn-success btn-full">Predict &amp; Drop</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card metrics-card" aria-label="Shaurya's Model Metrics">
+          <div class="card-header">
+            <h2>Shaurya's Model Metrics</h2>
+            <span class="status-badge status-running">Best: MLP (128, 64)</span>
+          </div>
+          <p class="metrics-sub">Trained: 10,004 rows &middot; Tested: 6,999 rows</p>
+          <div class="metrics-table-wrap">
+            <table class="metrics-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>R&sup2;</th>
+                  <th>MAE</th>
+                  <th>RMSE</th>
+                  <th>Miss</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Linear Reg</td>
+                  <td>0.7855</td>
+                  <td>6.57m</td>
+                  <td>7.62m</td>
+                  <td>6.66m</td>
+                </tr>
+                <tr>
+                  <td>Poly (Deg 2)</td>
+                  <td>0.9428</td>
+                  <td>3.19m</td>
+                  <td>3.94m</td>
+                  <td>2.94m</td>
+                </tr>
+                <tr>
+                  <td>Poly (Deg 3)</td>
+                  <td>0.9788</td>
+                  <td>1.88m</td>
+                  <td>2.40m</td>
+                  <td>1.56m</td>
+                </tr>
+                <tr>
+                  <td>Random Forest</td>
+                  <td>0.9855</td>
+                  <td>1.50m</td>
+                  <td>1.98m</td>
+                  <td>0.92m</td>
+                </tr>
+                <tr>
+                  <td>HistGBR</td>
+                  <td>0.9844</td>
+                  <td>1.58m</td>
+                  <td>2.06m</td>
+                  <td>0.90m</td>
+                </tr>
+                <tr class="best-model-row">
+                  <td><strong>MLP (128, 64)</strong></td>
+                  <td><strong>0.9889</strong></td>
+                  <td><strong>1.32m</strong></td>
+                  <td><strong>1.74m</strong></td>
+                  <td><strong>0.41m</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Appears after user uploads a .pkl file for comparison -->
+          <div id="user-pkl-metrics-box" class="user-metrics-box" hidden>
+            <div class="card-header" style="margin-block-end: 6px;">
+              <h2>Your Uploaded Model</h2>
+              <span id="user-cmp-badge" class="status-badge status-idle">—</span>
+            </div>
+            <div class="metrics-table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>R&sup2;</th>
+                    <th>MAE</th>
+                    <th>RMSE</th>
+                    <th>Miss</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="user-model-row">
+                    <td id="user-m-name">—</td>
+                    <td id="user-m-r2">—</td>
+                    <td id="user-m-mae">—</td>
+                    <td id="user-m-rmse">—</td>
+                    <td><strong id="user-m-miss">—</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Main Area: 2D Canvas + Telemetry + Table -->
+      <section class="stage-column">
+        <div id="sim-canvas-card" class="card canvas-card">
+          <div class="canvas-toolbar">
+            <div class="legend">
+              <span><i class="dot dot-drone"></i> Drone</span>
+              <span><i class="dot dot-path"></i> Path</span>
+              <span><i class="dot dot-target"></i> Target</span>
+              <span><i class="dot dot-land"></i> Land</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="sim-canvas" width="960" height="420"></canvas>
+          </div>
+
+          <div id="telemetry-grid" class="telemetry-grid" aria-live="polite">
+            <div class="telem-item">
+              <span class="telem-label">Lead (&Delta;x)</span>
+              <strong id="tel-dx">—</strong>
+            </div>
+            <div class="telem-item">
+              <span class="telem-label">Land X</span>
+              <strong id="tel-land">—</strong>
+            </div>
+            <div class="telem-item">
+              <span class="telem-label">Miss</span>
+              <strong id="tel-miss">—</strong>
+            </div>
+            <div class="telem-item">
+              <span class="telem-label">Time</span>
+              <strong id="tel-time">—</strong>
+            </div>
+            <div class="telem-item">
+              <span class="telem-label">Impact</span>
+              <strong id="tel-impact">—</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shown on Manual & Auto tabs -->
+        <div id="dataset-table-card" class="card table-card">
+          <div class="table-header">
+            <h2>Dataset</h2>
+            <span class="table-meta" id="table-meta">0 rows</span>
+          </div>
+
+          <div id="panel-generated" tabindex="0" role="region" aria-label="Generated Dataset" class="table-wrapper">
+            <table>
+              <caption class="sr-only">Generated drone drop-point physics dataset</caption>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>drone_height_m <span class="col-range">(10–100)</span></th>
+                  <th>drone_speed_ms <span class="col-range">(5–30)</span></th>
+                  <th>box_weight_kg <span class="col-range">(0.5–15)</span></th>
+                  <th>wind_speed_signed <span class="col-range">(&minus;15..+15)</span></th>
+                  <th>release_distance_m</th>
+                  <th>fall_time_s</th>
+                  <th>landing_speed_ms</th>
+                </tr>
+              </thead>
+              <tbody id="dataset-tbody">
+                <tr class="empty-row">
+                  <td colspan="8">No data yet. Drop a box or start Auto.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Shown only on Test tab -->
+        <div id="pkl-result-card" class="card pkl-result-card" hidden>
+          <div class="table-header">
+            <h2>ML Prediction &amp; Simulation Result</h2>
+            <span id="pkl-res-badge" class="status-badge status-idle">Waiting</span>
+          </div>
+          <div id="pkl-res-empty" class="pkl-res-empty">
+            Upload a <code>.pkl</code> model on the left and click <strong>Predict &amp; Drop</strong> to see simulation results.
+          </div>
+          <p id="pkl-res-verdict" class="pkl-res-verdict" hidden></p>
+          <div id="pkl-res-grid" class="pkl-res-grid" hidden>
+            <div class="res-item"><span>Model</span><strong id="res-model">—</strong></div>
+            <div class="res-item"><span>Predicted Lead (&Delta;x)</span><strong id="res-pred-dx">—</strong></div>
+            <div class="res-item"><span>True Physics Lead</span><strong id="res-true-dx">—</strong></div>
+            <div class="res-item"><span>Model Error</span><strong id="res-error">—</strong></div>
+            <div class="res-item"><span>Release X</span><strong id="res-release-x">—</strong></div>
+            <div class="res-item"><span>Target X</span><strong id="res-target-x">—</strong></div>
+            <div class="res-item"><span>Actual Landing X</span><strong id="res-land-x">—</strong></div>
+            <div class="res-item"><span>Miss Distance</span><strong id="res-miss">—</strong></div>
+            <div class="res-item"><span>Time to Release</span><strong id="res-t-release">—</strong></div>
+            <div class="res-item"><span>Fall Time</span><strong id="res-fall-time">—</strong></div>
+            <div class="res-item"><span>Impact Speed</span><strong id="res-impact">—</strong></div>
+            <div class="res-item"><span>Inputs</span><strong id="res-inputs">—</strong></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="physics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
