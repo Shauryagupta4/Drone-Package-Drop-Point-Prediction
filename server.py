@@ -13,7 +13,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE_DIR, "ml_model"))
 from physics_verify import calculate_miss_distance
 
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
 FEATURE_COLUMNS = ["drone_height_m", "drone_speed_ms", "box_weight_kg", "wind_speed_signed"]
 
 # Try to auto-load ml_model/best_drop_model.pkl on startup
@@ -38,6 +38,12 @@ class SimulatorHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/":
+            self.send_response(302)
+            self.send_header("Location", "/simulation/")
+            self.end_headers()
+            return
+
         if self.path == "/api/model-status":
             self.send_json(200, {
                 "loaded": active_model is not None,
@@ -128,6 +134,6 @@ class SimulatorHandler(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Serving simulator at http://localhost:{PORT}/simulation/")
-    server = HTTPServer(("127.0.0.1", PORT), SimulatorHandler)
+    print(f"Serving simulator at http://0.0.0.0:{PORT}/simulation/")
+    server = HTTPServer(("0.0.0.0", PORT), SimulatorHandler)
     server.serve_forever()
