@@ -8,12 +8,12 @@ An end-to-end physics simulation and machine learning system that predicts **whe
 
 ```text
 DRONE-DROP-POINT/
-├── simulation/                     # Phase 1: Interactive 2D Web Simulator
+├── simulation/                     # Interactive 2D Web Simulator
 │   ├── index.html                  # UI with Manual, Auto, Test (.pkl), & Metrics
 │   ├── styles.css                  # Responsive layout & styling
 │   ├── physics.js                  # 2D RK4 physics engine (JavaScript)
 │   └── app.js                      # Canvas animation, localStorage, & server API calls
-├── ml_model/                       # Phase 2: ML Training & Verification
+├── ml_model/                       # ML Training & Physics Verification
 │   ├── train_compare.py            # Trains & compares 6 regression models
 │   ├── physics_verify.py           # Python RK4 simulator for Miss Distance checks
 │   ├── best_drop_model.pkl         # Saved best pipeline (StandardScaler + MLP)
@@ -32,12 +32,12 @@ DRONE-DROP-POINT/
 
 ## How It Works
 
-### Phase 1: 2D Physics Simulator & Dataset Generator
+### 2D Physics Simulator & Dataset Generator
 - **Manual Mode:** Adjust sliders (`Height`, `Drone Speed`, `Box Weight`, `Wind Direction`, `Wind Speed`, `Target X`, `Release X`) and drop the box visually on the 2D HTML5 Canvas.
 - **Auto Mode (Start / Stop):** Generates thousands of physics-verified rows at `1`, `10`, `100`, or `500 rows/sec` in either **Real-Life** (bell-curve sampling + wind gusts/turbulence + sensor noise) or **Clean** (exact deterministic RK4) mode, with automatic `localStorage` persistence and CSV export.
 - **Test Mode (`.pkl` Upload & Comparison):** Upload any trained `.pkl` model to evaluate it against the 6,999-row test dataset, compare its metrics side-by-side against **Shaurya's Model Metrics**, and run live **Predict & Drop** simulations on the 2D canvas.
 
-### Phase 2: Machine Learning Pipeline
+### Machine Learning Pipeline
 - **Features ($X$):** `drone_height_m`, `drone_speed_ms`, `box_weight_kg`, `wind_speed_signed` (`+` tailwind, `−` headwind)
 - **Target ($y$):** `release_distance_m` ($\Delta x$, horizontal lead distance before the target)
 - **Deployment Formula:** $x_{\text{release}} = x_{\text{target}} - \Delta x_{\text{pred}}$
