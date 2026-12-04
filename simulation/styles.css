@@ -421,9 +421,18 @@ input[type="number"],
 }
 
 .res-item strong {
-  font-size: 0.92rem;
+  display: block;
+  font-size: 0.94rem;
   color: #0f1a3d;
   font-variant-numeric: tabular-nums;
+}
+
+.res-item small {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  line-height: 1.25;
 }
 
 /* Sidebar Model Metrics Card */
