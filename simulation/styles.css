@@ -435,6 +435,17 @@ input[type="number"],
   line-height: 1.25;
 }
 
+.res-formula {
+  display: inline-block;
+  margin-block-start: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 0.68rem;
+}
+
 /* Sidebar Model Metrics Card */
 .metrics-sub {
   margin: 0 0 8px;

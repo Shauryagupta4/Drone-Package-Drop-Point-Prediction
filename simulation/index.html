@@ -384,16 +384,16 @@
           <p id="pkl-res-verdict" class="pkl-res-verdict" hidden></p>
           <div id="pkl-res-grid" class="pkl-res-grid" hidden>
             <div class="res-item"><span>Model</span><strong id="res-model">—</strong><small>Trained .pkl file used</small></div>
-            <div class="res-item"><span>Predicted Lead (&Delta;x)</span><strong id="res-pred-dx">—</strong><small>ML drop distance before target</small></div>
-            <div class="res-item"><span>True Physics Lead</span><strong id="res-true-dx">—</strong><small>Exact RK4 distance needed</small></div>
-            <div class="res-item"><span>Model Error</span><strong id="res-error">—</strong><small>Difference between ML and physics</small></div>
-            <div class="res-item"><span>Release X</span><strong id="res-release-x">—</strong><small>Where drone drops the box</small></div>
+            <div class="res-item"><span>Predicted Lead (&Delta;x)</span><strong id="res-pred-dx">—</strong><small>ML drop distance before target</small><code class="res-formula">model.predict(X)</code></div>
+            <div class="res-item"><span>True Physics Lead</span><strong id="res-true-dx">—</strong><small>Exact RK4 distance needed</small><code class="res-formula">x_land &minus; x_release (RK4)</code></div>
+            <div class="res-item"><span>Model Error</span><strong id="res-error">—</strong><small>Difference between ML and physics</small><code class="res-formula">|&Delta;x_pred &minus; &Delta;x_true|</code></div>
+            <div class="res-item"><span>Release X</span><strong id="res-release-x">—</strong><small>Where drone drops the box</small><code class="res-formula">Target X &minus; &Delta;x_pred</code></div>
             <div class="res-item"><span>Target X</span><strong id="res-target-x">—</strong><small>Ground coordinate of delivery target</small></div>
-            <div class="res-item"><span>Actual Landing X</span><strong id="res-land-x">—</strong><small>Where the box actually landed</small></div>
-            <div class="res-item"><span>Miss Distance</span><strong id="res-miss">—</strong><small>Gap between landing and target</small></div>
-            <div class="res-item"><span>Time to Release</span><strong id="res-t-release">—</strong><small>Flight time to reach Release X</small></div>
-            <div class="res-item"><span>Fall Time</span><strong id="res-fall-time">—</strong><small>Seconds box spent falling mid-air</small></div>
-            <div class="res-item"><span>Impact Speed</span><strong id="res-impact">—</strong><small>Box speed when hitting ground</small></div>
+            <div class="res-item"><span>Actual Landing X</span><strong id="res-land-x">—</strong><small>Where the box actually landed</small><code class="res-formula">RK4(Release X, inputs)</code></div>
+            <div class="res-item"><span>Miss Distance</span><strong id="res-miss">—</strong><small>Gap between landing and target</small><code class="res-formula">|Landing X &minus; Target X|</code></div>
+            <div class="res-item"><span>Time to Release</span><strong id="res-t-release">—</strong><small>Flight time to reach Release X</small><code class="res-formula">Release X / Speed</code></div>
+            <div class="res-item"><span>Fall Time</span><strong id="res-fall-time">—</strong><small>Seconds box spent falling mid-air</small><code class="res-formula">t at z = 0 (RK4)</code></div>
+            <div class="res-item"><span>Impact Speed</span><strong id="res-impact">—</strong><small>Box speed when hitting ground</small><code class="res-formula">&radic;(vx&sup2; + vz&sup2;)</code></div>
             <div class="res-item"><span>Inputs</span><strong id="res-inputs">—</strong><small>Height, speed, weight, and wind</small></div>
           </div>
         </div>
