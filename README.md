@@ -52,12 +52,12 @@ Evaluated by training on `training_dataset/drone_drop_dataset_10004_rows.csv` (`
 
 | Model | R² Score | MAE (m) | RMSE (m) | Mean Miss (m) |
 | :--- | :---: | :---: | :---: | :---: |
-| Multiple Linear Regression | `0.78554` | `6.570` | `7.620` | `6.660` |
-| Polynomial Regression (Degree 2) | `0.94279` | `3.194` | `3.935` | `2.943` |
-| Polynomial Regression (Degree 3) | `0.97877` | `1.877` | `2.398` | `1.558` |
-| Random Forest Regressor | `0.98552` | `1.502` | `1.980` | `0.918` |
-| HistGradientBoosting | `0.98437` | `1.577` | `2.057` | `0.898` |
-| **MLP Neural Network (128, 64) — Best** | **`0.98885`** | **`1.321`** | **`1.737`** | **`0.414`** |
+| Multiple Linear Regression | `0.78554` | `6.570` | `7.620` | `6.520` |
+| Polynomial Regression (Degree 2) | `0.94279` | `3.194` | `3.935` | `3.006` |
+| Polynomial Regression (Degree 3) | `0.97877` | `1.877` | `2.398` | `1.423` |
+| Random Forest Regressor | `0.98552` | `1.502` | `1.980` | `0.833` |
+| HistGradientBoosting | `0.98437` | `1.577` | `2.057` | `0.955` |
+| **MLP Neural Network (128, 64) — Best** | **`0.98885`** | **`1.321`** | **`1.737`** | **`0.387`** |
 
 *(On a clean deterministic RK4 holdout split of `8,000` train / `2,004` validation from the 10,004-row file, `MLP (128, 64)` reached `R² = 0.999167` and `0.3709 m` Mean Miss.)*
 
@@ -77,7 +77,7 @@ Evaluated by training on `training_dataset/drone_drop_dataset_10004_rows.csv` (`
 
 3. **Non-Linear Aerodynamics & Feature Scaling**
    - *Problem:* Multiple Linear Regression underfit (`R² = 0.7855`, `6.66 m` miss) because quadratic drag scales with `‖v_rel‖²` and `1/m`.
-   - *Solution & Learning:* Compared polynomial features, tree ensembles, and a neural network (`MLPRegressor`). Wrapping `StandardScaler()` + `MLPRegressor` inside a `sklearn.pipeline.Pipeline` ensured identical scaling at inference and achieved **`0.414 m`** Mean Miss on noisy test data.
+   - *Solution & Learning:* Compared polynomial features, tree ensembles, and a neural network (`MLPRegressor`). Wrapping `StandardScaler()` + `MLPRegressor` inside a `sklearn.pipeline.Pipeline` ensured identical scaling at inference and achieved **`0.387 m`** Mean Miss on noisy test data.
 
 4. **Physics-in-the-Loop Evaluation Over Pure RMSE**
    - *Problem:* Standard regression metrics (`R²`, `RMSE`) alone don't directly tell you whether the package actually hits the ground target.

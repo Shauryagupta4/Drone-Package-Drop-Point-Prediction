@@ -11,7 +11,7 @@ from sklearn.ensemble import RandomForestRegressor, HistGradientBoostingRegresso
 from sklearn.neural_network import MLPRegressor
 from sklearn.metrics import r2_score, mean_absolute_error, root_mean_squared_error
 
-from physics_verify import calculate_miss_distance
+from physics_verify import simulate_landing_x
 
 
 # 1. Load training and testing CSV files
@@ -38,6 +38,17 @@ y_train = train_data[target_column]
 X_test = test_data[feature_columns]
 y_test = test_data[target_column]
 
+# Precompute exact RK4 landing distance once for all 6,999 test rows
+heights = X_test["drone_height_m"].tolist()
+speeds = X_test["drone_speed_ms"].tolist()
+weights = X_test["box_weight_kg"].tolist()
+winds = X_test["wind_speed_signed"].tolist()
+
+true_rk4_dx = []
+for i in range(len(X_test)):
+    dx = simulate_landing_x(heights[i], speeds[i], weights[i], winds[i], release_x=0.0)
+    true_rk4_dx.append(dx)
+
 
 # 3. Helper function to train and test one model
 best_model_name = ""
@@ -59,20 +70,12 @@ def test_model(model_name, model):
     mae = mean_absolute_error(y_test, predictions)
     rmse = root_mean_squared_error(y_test, predictions)
 
-    # Check real miss distance using the physics simulator (first 300 test rows)
+    # Check real miss distance using the physics simulator on ALL test rows
     total_miss = 0.0
-    check_count = min(300, len(X_test))
+    check_count = len(X_test)
 
     for i in range(check_count):
-        row = X_test.iloc[i]
-        miss = calculate_miss_distance(
-            row["drone_height_m"],
-            row["drone_speed_ms"],
-            row["box_weight_kg"],
-            row["wind_speed_signed"],
-            predictions[i],
-        )
-        total_miss = total_miss + miss
+        total_miss = total_miss + abs(true_rk4_dx[i] - predictions[i])
 
     mean_miss = total_miss / check_count
 

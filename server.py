@@ -11,7 +11,7 @@ from sklearn.metrics import r2_score, mean_absolute_error, root_mean_squared_err
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE_DIR, "ml_model"))
-from physics_verify import calculate_miss_distance
+from physics_verify import simulate_landing_x
 
 PORT = int(os.environ.get("PORT", 8000))
 FEATURE_COLUMNS = ["drone_height_m", "drone_speed_ms", "box_weight_kg", "wind_speed_signed"]
@@ -81,18 +81,15 @@ class SimulatorHandler(SimpleHTTPRequestHandler):
                 mae = float(mean_absolute_error(y_true, y_pred))
                 rmse = float(root_mean_squared_error(y_true, y_pred))
 
+                heights = df["drone_height_m"].tolist()
+                speeds = df["drone_speed_ms"].tolist()
+                weights = df["box_weight_kg"].tolist()
+                winds = df["wind_speed_signed"].tolist()
+
                 misses = []
-                for i in range(min(300, len(df))):
-                    row = df.iloc[i]
-                    misses.append(
-                        calculate_miss_distance(
-                            row["drone_height_m"],
-                            row["drone_speed_ms"],
-                            row["box_weight_kg"],
-                            row["wind_speed_signed"],
-                            float(y_pred[i]),
-                        )
-                    )
+                for i in range(len(df)):
+                    true_dx = simulate_landing_x(heights[i], speeds[i], weights[i], winds[i], release_x=0.0)
+                    misses.append(abs(true_dx - float(y_pred[i])))
                 mean_miss = float(np.mean(misses))
 
                 self.send_json(200, {

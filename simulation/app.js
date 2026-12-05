@@ -771,7 +771,7 @@ pklFileInput.addEventListener("change", function (e) {
         document.getElementById("user-m-rmse").textContent = data.metrics.rmse.toFixed(2) + "m";
         document.getElementById("user-m-miss").textContent = data.metrics.mean_miss.toFixed(2) + "m";
 
-        const diff = data.metrics.mean_miss - 0.41;
+        const diff = data.metrics.mean_miss - 0.39;
         if (diff < -0.005) {
           userCmpBadge.textContent = "Beats Shaurya's!";
           userCmpBadge.className = "status-badge status-running";
